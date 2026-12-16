@@ -22,6 +22,8 @@ DOMAIN_NOTES = """
 - Batsman dismissals: use player_out (not batsman) to count how many times a batsman got out.
 - For win/loss counts and percentages, use only matches with a result: winner IS NOT NULL (ties and no-result matches have winner NULL). Use that same filter in the denominator.
 - Season champion (who won the IPL in a given year): the winner of the last match of that season, e.g. SELECT winner FROM matches WHERE season='2022' ORDER BY date DESC LIMIT 1.
+- Century = one innings where a batsman's SUM(batsman_runs) in a single match_id and innings is >= 100. Group by match_id, innings, batsman first, then count those rows per batsman. Never count individual deliveries.
+- Batting average = total runs / number of dismissals (rows where player_out = batsman). If dismissals are 0, return NULL and say the batsman was never dismissed in that filter instead of returning NaN.
 """
 
 client = genai.Client()   # GEMINI_API_KEY env variable automatic ah edukkum
@@ -98,6 +100,8 @@ def answer(question):
     final = ask_llm(
         f"Question: {question}\nSQL result:\n{preview}\n\n"
         "Answer the question briefly using only this result."
+        "If the question is subjective (who is better/best), compare only using the statistics shown,"
+        "say it is based on IPL batting numbers only, and do not declare an overall winner."
     )
     return final, sql, df
 
