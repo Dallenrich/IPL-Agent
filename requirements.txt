@@ -1,0 +1,8 @@
+pyyaml
+pandas
+duckdb
+tqdm
+numpy
+requests
+google-genai
+streamlit
